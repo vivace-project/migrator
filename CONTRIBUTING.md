@@ -12,15 +12,16 @@ Thank you for helping to improve Vivace.
 
 ## Pull requests
 
-Keep a pull request focused on one change and include tests. Before you push, run the tests and the coding standard check:
+Keep a pull request focused on one change and include tests. Before you push, run the checks CI runs on every pull request:
 
 ```bash
 composer install
 vendor/bin/phpunit
+vendor/bin/phpstan analyse
 php-cs-fixer fix --dry-run --diff
 ```
 
-php-cs-fixer is not a Composer dependency of this package; install it globally or use its PHAR. CI runs both checks on every pull request.
+php-cs-fixer is not a Composer dependency of this package; install it globally or use its PHAR.
 
 Commit messages follow the Symfony convention without a component prefix, because this repository holds a single package: a capitalized, imperative sentence without a trailing period, for example `Keep the line endings of migrated files`. After a blank line, the body explains why, in plain text wrapped at 72 characters, without Markdown headings. The pull request title is the subject of the commit.
 
