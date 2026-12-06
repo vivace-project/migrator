@@ -26,6 +26,7 @@ final readonly class MigrationPlan
      * @param array<string, list<string>>                                                                               $removed  what Vivace removed => files that use it
      * @param array<string, string>                                                                                     $roles    role in the application => its name after the migration
      * @param list<string>                                                                                              $commands files that call renamed console commands
+     * @param array<string, list<string>>                                                                               $manual   manual step of the profile => files that need it
      */
     public function __construct(
         public string $target,
@@ -37,6 +38,7 @@ final readonly class MigrationPlan
         public array $roles,
         public array $commands,
         public ScanReport $leftovers,
+        public array $manual = [],
     ) {
     }
 

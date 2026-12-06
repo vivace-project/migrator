@@ -50,7 +50,7 @@ final class MigrationProfileTest extends TestCase
     public function testTheRepositoryProfileMigratesTheThemeBundle(): void
     {
         $root = \dirname(__DIR__, 2);
-        $profile = MigrationProfile::load($root.'/rules/migration.yaml');
+        $profile = MigrationProfile::load($root.'/rules/migration.yaml')->forApplication(['byteworks/sonata-theme-bundle']);
         $text = TextRewriter::fromRules($profile->rules((new CoreRules())->ruleSet()));
 
         self::assertSame(['byteworks/sonata-theme-bundle' => 'vivace-project/adminlte-theme-bundle'], $profile->composerRenames());
@@ -61,6 +61,60 @@ final class MigrationProfileTest extends TestCase
         self::assertSame("{{ include('@VivaceAdminlteTheme/meta.html.twig') }}", $text->rewrite("{{ include('@ByteworksSonataTheme/sonata_meta.html.twig') }}"));
         self::assertSame('/bundles/vivaceadminltetheme/custom-colors.css', $text->rewrite('/bundles/byteworkssonatatheme/custom-colors.css'));
         self::assertSame(['ByteworksSonataThemeBundle/sonata' => 'VivaceAdminlteThemeBundle/vivace'], $profile->paths);
+    }
+
+    public function testTheRepositoryProfileMigratesTheAuditBundle(): void
+    {
+        $root = \dirname(__DIR__, 2);
+        // also an application that already requires the new package and still has old names
+        $profile = MigrationProfile::load($root.'/rules/migration.yaml')->forApplication(['vivace-project/audit-bundle']);
+        $text = TextRewriter::fromRules($profile->rules((new CoreRules())->ruleSet()));
+
+        self::assertSame(['byteworks/audit-bundle' => 'vivace-project/audit-bundle'], $profile->composerRenames());
+        self::assertSame("Vivace\\AuditBundle\\VivaceAuditBundle::class => ['all' => true],", $text->rewrite("Byteworks\\AuditBundle\\AuditBundle::class => ['all' => true],"));
+        self::assertSame('use Vivace\\AuditBundle\\Model\\AuditInterface;', $text->rewrite('use Byteworks\\AuditBundle\\Model\\AuditInterface;'));
+        self::assertSame("{% include '@VivaceAudit/show_data.html.twig' %}", $text->rewrite("{% include '@Audit/show_data.html.twig' %}"));
+        self::assertSame('@AuditLog/list.html.twig', $text->rewrite('@AuditLog/list.html.twig'));
+
+        $steps = static fn (string $content): array => array_values(array_filter($profile->manual, static fn (string $pattern): bool => 1 === preg_match($pattern, $content), \ARRAY_FILTER_USE_KEY));
+        self::assertCount(1, $steps("bin/console audit:archive --dry-run\n"));
+        self::assertSame([], $steps("bin/console vivace:audit:archive --dry-run\n"));
+        self::assertCount(1, $steps("audit: ~\n"));
+        self::assertCount(1, $steps("\$container->extension('audit', []);\n"));
+        self::assertSame([], $steps("vivace_audit:\n    admin: false\n"));
+        self::assertCount(1, $steps("use Byteworks\\AuditBundle\\AuditBundle;\n"));
+        self::assertCount(1, $steps("    App\\Admin\\Log:\n        class: Byteworks\\AuditBundle\\Admin\\AuditEntryAdmin\n"));
+    }
+
+    public function testABundleOutsideTheCoreAppliesOnlyToAnApplicationThatRequiresIt(): void
+    {
+        $profile = MigrationProfile::load(\dirname(__DIR__, 2).'/rules/migration.yaml')->forApplication(['symfony/framework-bundle']);
+        $text = TextRewriter::fromRules($profile->rules((new CoreRules())->ruleSet()));
+
+        self::assertSame([], $profile->composerRenames());
+        self::assertSame([], $profile->paths);
+        self::assertSame([], $profile->manual);
+        self::assertSame("{% include '@Audit/entry.html.twig' %}", $text->rewrite("{% include '@Audit/entry.html.twig' %}"));
+    }
+
+    public function testAllBundlesFitTheCoreRulesTogether(): void
+    {
+        $profile = MigrationProfile::load(\dirname(__DIR__, 2).'/rules/migration.yaml');
+        $all = $profile->forApplication(array_keys($profile->bundles));
+
+        TextRewriter::fromRules($all->rules((new CoreRules())->ruleSet()));
+
+        self::assertCount(\count($profile->bundles), $all->composerRenames());
+    }
+
+    public function testAManualStepNeedsAValidExpression(): void
+    {
+        $this->expectProfileError("constraint: '^1.0'\nbundles:\n  acme/old-bundle:\n    package: acme/new-bundle\n    manual:\n      'audit:archive': 'Rename it.'\n", 'is not a valid regular expression with delimiters');
+    }
+
+    public function testABundleNeedsItsNewPackage(): void
+    {
+        $this->expectProfileError("constraint: '^1.0'\nbundles:\n  acme/old-bundle:\n    rules: {}\n", '"bundles.acme/old-bundle" needs the Composer name of its new "package"');
     }
 
     public function testOwnRulesAreAddedToTheCoreRules(): void
@@ -130,5 +184,20 @@ final class MigrationProfileTest extends TestCase
         $this->expectExceptionMessage('"sonata_page" of the migration profile is part of the rule "sonata_page_content"');
 
         $profile->rules(TestRules::create(['identifiers' => ['sonata_page_content' => 'vivace_page_content']]));
+    }
+
+    private function expectProfileError(string $yaml, string $message): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'profile');
+        file_put_contents($file, $yaml);
+
+        try {
+            $this->expectException(MigrationException::class);
+            $this->expectExceptionMessage($message);
+
+            MigrationProfile::load($file);
+        } finally {
+            unlink($file);
+        }
     }
 }

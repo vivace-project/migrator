@@ -103,36 +103,61 @@ removed:
   'Symfony\Cmf\': 'Symfony CMF: abandoned, Vivace removed its block container type'
   'sonata-project/doctrine-extensions': 'doctrine-extensions: Vivace does not require it; keep it in the application only if the application itself uses it'
 
-# Renames of bundles outside the core that move to Vivace together with it, added to
-# the core rules. composer.json gets their new packages with the constraint below,
-# like the core packages.
-rules:
+# Bundles outside the core that move to Vivace together with it, by their old Composer
+# name. Their renames (rules, with the kinds of the core rules), directory moves (paths)
+# and manual steps apply only to an application whose composer.json requires the old
+# or the new package: some of their names are generic (@Audit) and must not touch an
+# application that never used the bundle. composer.json gets the new package with the
+# constraint below, like the core packages.
+#
+# paths: directories that renaming segment by segment cannot express, matched as whole
+# segments anywhere in a path.
+# manual: text that no rule can rename, as a regular expression with delimiters, and
+# the step the report names for every file whose content matched before the migration.
+bundles:
   # byteworks/sonata-theme-bundle (the theme for SonataAdminBundle 4.x) continues as
   # vivace-project/adminlte-theme-bundle 1.x (named after AdminLTE, so that other themes
   # can follow).
-  namespaces:
-    'Byteworks\SonataThemeBundle\': 'Vivace\AdminlteThemeBundle\'
-  classes:
-    ByteworksSonataThemeBundle: VivaceAdminlteThemeBundle   # bundle class, translation domain and its files
-  composer:
-    byteworks/sonata-theme-bundle: vivace-project/adminlte-theme-bundle
-  identifiers:
-    ByteworksSonataTheme: VivaceAdminlteTheme       # Twig namespace name without "@"
-    sonata_meta.html.twig: meta.html.twig           # meta tags for a project's own layout
-  prefixes:
-    byteworks_sonata_theme: vivace_adminlte_theme   # configuration, route byteworks_sonata_theme_colors, config files
-  twig_namespaces:
-    '@ByteworksSonataTheme/sonata': '@VivaceAdminlteTheme/vivace'   # the theme's copies of the core templates
-    '@ByteworksSonataTheme': '@VivaceAdminlteTheme'
-  asset_paths:
-    'bundles/byteworkssonatatheme': 'bundles/vivaceadminltetheme'
+  byteworks/sonata-theme-bundle:
+    package: vivace-project/adminlte-theme-bundle
+    rules:
+      namespaces:
+        'Byteworks\SonataThemeBundle\': 'Vivace\AdminlteThemeBundle\'
+      classes:
+        ByteworksSonataThemeBundle: VivaceAdminlteThemeBundle   # bundle class, translation domain and its files
+      identifiers:
+        ByteworksSonataTheme: VivaceAdminlteTheme       # Twig namespace name without "@"
+        sonata_meta.html.twig: meta.html.twig           # meta tags for a project's own layout
+      prefixes:
+        byteworks_sonata_theme: vivace_adminlte_theme   # configuration, route byteworks_sonata_theme_colors, config files
+      twig_namespaces:
+        '@ByteworksSonataTheme/sonata': '@VivaceAdminlteTheme/vivace'   # the theme's copies of the core templates
+        '@ByteworksSonataTheme': '@VivaceAdminlteTheme'
+      asset_paths:
+        'bundles/byteworkssonatatheme': 'bundles/vivaceadminltetheme'
+    # The theme's copies of the core templates moved from sonata/ to vivace/, so a
+    # project's overrides of them (templates/bundles/) follow.
+    paths:
+      ByteworksSonataThemeBundle/sonata: VivaceAdminlteThemeBundle/vivace
 
-# Directories that renaming segment by segment cannot express, matched as whole
-# segments anywhere in a path. The theme's copies of the core templates moved from
-# sonata/ to vivace/, so a project's overrides of them (templates/bundles/) follow.
-paths:
-  ByteworksSonataThemeBundle/sonata: VivaceAdminlteThemeBundle/vivace
+  # byteworks/audit-bundle continues as vivace-project/audit-bundle 1.x. Tables and
+  # columns stay; the history in the admin also reads the entries written before.
+  byteworks/audit-bundle:
+    package: vivace-project/audit-bundle
+    rules:
+      namespaces:
+        'Byteworks\AuditBundle\AuditBundle': 'Vivace\AuditBundle\VivaceAuditBundle'   # bundle class, longer than the namespace below
+        'Byteworks\AuditBundle\': 'Vivace\AuditBundle\'
+      twig_namespaces:
+        '@Audit': '@VivaceAudit'
+    # The new names of the command and of the configuration root contain the old ones:
+    # a rule would rename them again on every run.
+    manual:
+      '~(?<![\w:-])audit:archive\b~': 'The console command `audit:archive` is now `vivace:audit:archive`, also in cron jobs, deployment and CI outside this repository.'
+      '~^audit:|extension\(\s*[''"]audit[''"]~m': 'The configuration root `audit` is now `vivace_audit`.'
+      '~use\s+Byteworks\\AuditBundle\\AuditBundle\s*;~': 'The bundle class `AuditBundle` is now `VivaceAuditBundle`: the import is renamed, its short name in the code is not.'
+      '~Byteworks\\{1,2}AuditBundle\\{1,2}Admin\\{1,2}AuditEntryAdmin~': 'The bundle registers the audit log in the admin itself: remove this registration of `AuditEntryAdmin`, or keep it and turn off the bundle''s with `vivace_audit: { admin: false }`.'
 
 # Constraint for the Vivace packages that replace the six Sonata core packages (and
-# the packages of the rules above) in composer.json.
+# the packages of the bundles above) in composer.json.
 constraint: '^1.0'

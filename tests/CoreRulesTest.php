@@ -38,7 +38,8 @@ final class CoreRulesTest extends TestCase
     {
         $rules = new CoreRules();
         $core = $rules->ruleSet();
-        $migration = $rules->profile()->rules($core);
+        $profile = $rules->profile();
+        $migration = $profile->forApplication(array_keys($profile->bundles))->rules($core);
 
         self::assertSame('Vivace\\AdminBundle\\', $core->replacements['namespaces']['Sonata\\AdminBundle\\']);
         self::assertStringContainsString('Sonata Project', $core->originalHeader);

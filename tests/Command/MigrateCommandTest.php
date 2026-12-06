@@ -86,6 +86,52 @@ final class MigrateCommandTest extends TestCase
         self::assertSame('', $this->app->run('status', '--porcelain'));
     }
 
+    /**
+     * The audit bundle's names are generic ("@Audit", "audit:archive"): its rules and manual steps apply only to an
+     * application that requires it.
+     */
+    public function testABundleOutsideTheCoreIsMigratedOnlyWhereItIsRequired(): void
+    {
+        $this->commit([
+            'templates/order/history.html.twig' => "{% include '@Audit/entry.html.twig' %}\n",
+            'bin/cron.sh' => "bin/console audit:archive --before='1 year ago'\n",
+        ]);
+
+        $tester = $this->execute(['--dry-run' => true]);
+
+        self::assertStringNotContainsString('history.html.twig', $tester->getDisplay());
+        self::assertStringNotContainsString('audit', $tester->getDisplay());
+
+        $this->commit([
+            'composer.json' => "{\n    \"require\": {\n        \"php\": \"^8.2\",\n        \"byteworks/audit-bundle\": \"^2.0\",\n        \"sonata-project/admin-bundle\": \"^4.30\"\n    }\n}\n",
+            'config/bundles.php' => "<?php\n\nreturn [\n    Byteworks\\AuditBundle\\AuditBundle::class => ['all' => true],\n];\n",
+            'config/packages/audit.yaml' => "audit: ~\n",
+            'src/Entity/Order.php' => "<?php\n\nnamespace App\\Entity;\n\nuse Byteworks\\AuditBundle\\Model\\AuditInterface;\n\nclass Order implements AuditInterface\n{\n}\n",
+        ]);
+        $app = $this->directory->path('app');
+
+        $tester = $this->execute();
+
+        self::assertSame(0, $tester->getStatusCode());
+        self::assertStringContainsString('"vivace-project/audit-bundle": "^1.0"', (string) file_get_contents($app.'/composer.json'));
+        self::assertStringContainsString('Vivace\\AuditBundle\\VivaceAuditBundle::class', (string) file_get_contents($app.'/config/bundles.php'));
+        self::assertStringContainsString('use Vivace\\AuditBundle\\Model\\AuditInterface;', (string) file_get_contents($app.'/src/Entity/Order.php'));
+        self::assertSame("{% include '@VivaceAudit/entry.html.twig' %}\n", file_get_contents($app.'/templates/order/history.html.twig'));
+        self::assertStringContainsString('`audit:archive` is now `vivace:audit:archive`, also in cron jobs, deployment and CI outside this repository. Found in `bin/cron.sh`.', $tester->getDisplay());
+        self::assertStringContainsString('The configuration root `audit` is now `vivace_audit`. Found in `config/packages/audit.yaml`.', $tester->getDisplay());
+
+        // after the manual steps, a second run reports none of them
+        (new Filesystem())->dumpFile($app.'/bin/cron.sh', "bin/console vivace:audit:archive --before='1 year ago'\n");
+        (new Filesystem())->rename($app.'/config/packages/audit.yaml', $app.'/config/packages/vivace_audit.yaml');
+        (new Filesystem())->dumpFile($app.'/config/packages/vivace_audit.yaml', "vivace_audit: ~\n");
+        $this->app->run('add', '--all');
+        $this->app->run('commit', '--quiet', '-m', 'Manual steps');
+
+        $second = $this->execute();
+        self::assertStringContainsString('Nothing to migrate.', $second->getDisplay());
+        self::assertStringNotContainsString('Found in', $second->getDisplay());
+    }
+
     public function testTheCurrentDirectoryIsTheDefaultTarget(): void
     {
         $previous = (string) getcwd();
@@ -117,6 +163,18 @@ final class MigrateCommandTest extends TestCase
         $tester->execute(['--target' => $this->directory->path('missing')]);
 
         self::assertSame(2, $tester->getStatusCode());
+    }
+
+    /**
+     * @param array<string, string> $files
+     */
+    private function commit(array $files): void
+    {
+        foreach ($files as $path => $content) {
+            (new Filesystem())->dumpFile($this->directory->path('app/'.$path), $content);
+        }
+        $this->app->run('add', '--all');
+        $this->app->run('commit', '--quiet', '-m', 'Change');
     }
 
     /**

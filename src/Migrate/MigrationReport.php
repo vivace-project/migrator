@@ -97,6 +97,10 @@ final class MigrationReport
         $lines[] = '2. Console commands outside this repository (cron jobs, deployment, CI): `sonata:admin:*` becomes `vivace:admin:*`, `make:sonata:admin` becomes `make:vivace:admin`, `debug:sonata:block` becomes `debug:vivace:block`.'.([] === $plan->commands ? '' : ' Already renamed in '.implode(', ', array_map(static fn (string $file): string => '`'.$file.'`', $plan->commands)).'.');
         $lines[] = '3. Templates: overridden Twig blocks and form themes were renamed (`sonata_*` blocks become `vivace_*`). Twig falls back silently when a block name does not match, so open every page with an override.';
         $lines[] = '4. Assets: built assets of other bundles that use Sonata CSS classes, data attributes or JavaScript events (`sonata-ba-*`, `sonata.add_element`) are not migrated.';
+        $step = 5;
+        foreach ($plan->manual as $description => $files) {
+            $lines[] = \sprintf('%d. %s Found in %s.', $step++, $description, implode(', ', array_map(static fn (string $file): string => '`'.$file.'`', $files)));
+        }
         $lines[] = '';
 
         $lines[] = '## Left as it is';

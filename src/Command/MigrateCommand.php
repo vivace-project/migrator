@@ -22,6 +22,7 @@ use Symfony\Component\Filesystem\Path;
 use Vivace\Migrator\CoreRules;
 use Vivace\Migrator\Git\Git;
 use Vivace\Migrator\Git\GitException;
+use Vivace\Migrator\Migrate\ComposerMigration;
 use Vivace\Migrator\Migrate\MigrationException;
 use Vivace\Migrator\Migrate\MigrationReport;
 use Vivace\Migrator\Migrate\Migrator;
@@ -52,6 +53,8 @@ final class MigrateCommand extends Command
                 The migration profile of this package leaves out the catch-all rules of the
                 core and its test data rules, keeps the names of Sonata bundles that Vivace
                 does not take over and excludes vendor/, var/, lock files and installed assets.
+                It also moves the bundles outside the core that continue in Vivace, in an
+                application whose composer.json requires them.
 
                 The report lists the changes, Sonata packages that cannot run next to Vivace
                 (from composer.lock), uses of integrations Vivace removed, the manual steps text
@@ -85,7 +88,9 @@ final class MigrateCommand extends Command
         $dryRun = (bool) $input->getOption('dry-run');
 
         try {
-            $profile = $this->rules->profile();
+            // the bundles outside the core apply only to an application that requires them
+            $composer = $target.'/composer.json';
+            $profile = $this->rules->profile()->forApplication(is_file($composer) ? ComposerMigration::requires((string) file_get_contents($composer)) : []);
             $migrator = new Migrator($profile->rules($this->rules->ruleSet()), $profile, $this->rules->composerRenames());
             $plan = $migrator->plan($target);
 

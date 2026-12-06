@@ -33,6 +33,30 @@ final readonly class ComposerMigration
     }
 
     /**
+     * The packages a composer.json requires (require and require-dev); none if it
+     * is not valid JSON, which migrate() reports.
+     *
+     * @return list<string>
+     */
+    public static function requires(string $content): array
+    {
+        try {
+            $data = json_decode($content, true, 512, \JSON_THROW_ON_ERROR);
+        } catch (\JsonException) {
+            return [];
+        }
+        $packages = [];
+        foreach (['require', 'require-dev'] as $section) {
+            $requires = \is_array($data) ? ($data[$section] ?? null) : null;
+            foreach (\is_array($requires) ? $requires : [] as $package => $constraint) {
+                $packages[] = (string) $package;
+            }
+        }
+
+        return $packages;
+    }
+
+    /**
      * The migrated file (content null when nothing changes or the file cannot be
      * changed safely), the replacements as "section: old constraint => new
      * constraint", the Sonata packages that stay and a problem to report.

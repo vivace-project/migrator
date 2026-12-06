@@ -90,6 +90,7 @@ final class Migrator
         $changes = [];
         $composer = [];
         $removed = [];
+        $manual = [];
         $roles = [];
         $commands = [];
         $leftovers = new ScanReport();
@@ -114,6 +115,7 @@ final class Migrator
                     $new = $this->rewrite($path, $content);
                 }
                 $this->findRemoved($newPath, $content, $removed);
+                $this->findManual($newPath, $content, $manual);
                 $this->findRoles($content, $roles);
                 foreach (self::COMMANDS as $command) {
                     if (str_contains($content, $command) && !str_contains($new, $command)) {
@@ -145,6 +147,7 @@ final class Migrator
             $roles,
             $commands,
             $leftovers,
+            $manual,
         );
     }
 
@@ -256,6 +259,21 @@ final class Migrator
         foreach ($this->profile->removed as $marker => $description) {
             if (str_contains($content, $marker) && !\in_array($path, $removed[$description] ?? [], true)) {
                 $removed[$description][] = $path;
+            }
+        }
+    }
+
+    /**
+     * The manual steps of the profile whose expression matches the content before
+     * the migration, which still has the old names the rules rename.
+     *
+     * @param array<string, list<string>> $manual
+     */
+    private function findManual(string $path, string $content, array &$manual): void
+    {
+        foreach ($this->profile->manual as $pattern => $step) {
+            if (1 === preg_match($pattern, $content) && !\in_array($path, $manual[$step] ?? [], true)) {
+                $manual[$step][] = $path;
             }
         }
     }
