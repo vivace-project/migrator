@@ -1,0 +1,138 @@
+# Migration profile for applications, used by the command migrate. The core rules
+# (global.yaml and the package files listed in packages.yaml) apply to the
+# application with the changes below. The build of Vivace Core does not load it.
+
+# Rule sources of the core rules that never run on an application. In core, the
+# catch-alls only reach test fixtures; in an application they would also rename the
+# names of every Sonata bundle that Vivace does not take over and the codes of the
+# application's own admins. The test data rules would rewrite real URLs and values.
+drop:
+  - 'sonata_'
+  - 'sonata.'
+  - 'ROLE_SONATA_'
+  - 'sonata-project.org'
+  - 'http://sonata-project'
+  - "'sonata-project'"
+  - "'q' => 'sonata'"
+  - 'sonata img'
+  - "'sonata', 'full'"
+
+# Files of an application the migration never changes. Replaces the exclude list of
+# global.yaml, which is about the Sonata packages. composer.json is migrated on its
+# own (requirements of the six core packages).
+exclude:
+  - '.git/**'
+  - 'vendor/**'
+  - 'var/**'
+  - 'node_modules/**'
+  - 'public/bundles/**'   # installed bundle assets; assets:install writes them again
+  - 'composer.lock'
+  - 'symfony.lock'
+  - 'package-lock.json'
+  - 'yarn.lock'
+  - 'pnpm-lock.yaml'
+
+# Names of Sonata bundles that Vivace does not take over. They stay as they are, and
+# the report lists them apart from the names that need a review. An entry must not be
+# part of a rule source, or it would block that rule; migrate checks this.
+keep:
+  # SonataUserBundle
+  - 'SonataUser'
+  - 'Sonata\UserBundle'
+  - 'sonata_user'
+  - 'sonata.user.'
+  - 'sonata-user'
+  - 'ROLE_SONATA_USER'
+  # SonataMediaBundle
+  - 'SonataMedia'
+  - 'Sonata\MediaBundle'
+  - 'sonata_media'
+  - 'sonata.media.'
+  - 'sonata-media'
+  # SonataClassificationBundle
+  - 'SonataClassification'
+  - 'Sonata\ClassificationBundle'
+  - 'sonata_classification'
+  - 'sonata.classification.'
+  - 'sonata-classification'
+  # SonataTranslationBundle
+  - 'SonataTranslation'
+  - 'Sonata\TranslationBundle'
+  - 'sonata_translation'
+  - 'sonata.translation.'
+  # SonataFormatterBundle
+  - 'SonataFormatter'
+  - 'Sonata\FormatterBundle'
+  - 'sonata_formatter'
+  - 'sonata.formatter.'
+  # SonataIntlBundle (also in global.yaml: @SonataIntl, SonataIntlBundle)
+  - 'Sonata\IntlBundle'
+  - 'sonata_intl'
+  - 'sonata.intl.'
+  # SonataPageBundle and SonataSeoBundle; Vivace removed their integration, see removed
+  - 'SonataPage'
+  - 'Sonata\PageBundle'
+  - 'SonataSeo'
+  - 'Sonata\SeoBundle'
+  - 'sonata_seo'
+  - 'sonata.seo.'
+  # sonata-project/doctrine-extensions
+  - 'Sonata\Doctrine\'
+  # Composer packages of these bundles
+  - 'sonata-project/user-bundle'
+  - 'sonata-project/media-bundle'
+  - 'sonata-project/classification-bundle'
+  - 'sonata-project/translation-bundle'
+  - 'sonata-project/formatter-bundle'
+  - 'sonata-project/intl-bundle'
+  - 'sonata-project/page-bundle'
+  - 'sonata-project/seo-bundle'
+  - 'sonata-project/doctrine-extensions'
+
+# Text that shows an application uses something Vivace removed. migrate reports every
+# file that contains one of these; it changes nothing about them.
+removed:
+  'sonata-project/page-bundle': 'SonataPageBundle: Vivace removed the integration of block-bundle (it needs Sonata''s own block-bundle)'
+  'sonata.page.': 'SonataPageBundle: Vivace removed the integration of block-bundle (it needs Sonata''s own block-bundle)'
+  'sonata_page_bundle': 'SonataPageBundle: Vivace removed the integration of block-bundle (it needs Sonata''s own block-bundle)'
+  'sonata-project/seo-bundle': 'SonataSeoBundle: Vivace removed the integration of block-bundle (it needs Sonata''s own block-bundle)'
+  'sonata-project/news-bundle': 'SonataNewsBundle: abandoned, Vivace removed every reference'
+  'sonata-project/dashboard-bundle': 'SonataDashboardBundle: abandoned, Vivace removed its block container type'
+  'sonata.dashboard.': 'SonataDashboardBundle: abandoned, Vivace removed its block container type'
+  'symfony-cmf/': 'Symfony CMF: abandoned, Vivace removed its block container type'
+  'Symfony\Cmf\': 'Symfony CMF: abandoned, Vivace removed its block container type'
+  'sonata-project/doctrine-extensions': 'doctrine-extensions: Vivace does not require it; keep it in the application only if the application itself uses it'
+
+# Renames of bundles outside the core that move to Vivace together with it, added to
+# the core rules. composer.json gets their new packages with the constraint below,
+# like the core packages.
+rules:
+  # byteworks/sonata-theme-bundle (the theme for SonataAdminBundle 4.x) continues as
+  # vivace-project/adminlte-theme-bundle 1.x (named after AdminLTE, so that other themes
+  # can follow).
+  namespaces:
+    'Byteworks\SonataThemeBundle\': 'Vivace\AdminlteThemeBundle\'
+  classes:
+    ByteworksSonataThemeBundle: VivaceAdminlteThemeBundle   # bundle class, translation domain and its files
+  composer:
+    byteworks/sonata-theme-bundle: vivace-project/adminlte-theme-bundle
+  identifiers:
+    ByteworksSonataTheme: VivaceAdminlteTheme       # Twig namespace name without "@"
+    sonata_meta.html.twig: meta.html.twig           # meta tags for a project's own layout
+  prefixes:
+    byteworks_sonata_theme: vivace_adminlte_theme   # configuration, route byteworks_sonata_theme_colors, config files
+  twig_namespaces:
+    '@ByteworksSonataTheme/sonata': '@VivaceAdminlteTheme/vivace'   # the theme's copies of the core templates
+    '@ByteworksSonataTheme': '@VivaceAdminlteTheme'
+  asset_paths:
+    'bundles/byteworkssonatatheme': 'bundles/vivaceadminltetheme'
+
+# Directories that renaming segment by segment cannot express, matched as whole
+# segments anywhere in a path. The theme's copies of the core templates moved from
+# sonata/ to vivace/, so a project's overrides of them (templates/bundles/) follow.
+paths:
+  ByteworksSonataThemeBundle/sonata: VivaceAdminlteThemeBundle/vivace
+
+# Constraint for the Vivace packages that replace the six Sonata core packages (and
+# the packages of the rules above) in composer.json.
+constraint: '^1.0'

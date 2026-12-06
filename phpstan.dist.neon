@@ -1,0 +1,6 @@
+# Static analysis of the package's code at the highest level, without a baseline, for the lowest PHP version.
+parameters:
+    level: 10
+    phpVersion: 80200
+    paths:
+        - src

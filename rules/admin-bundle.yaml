@@ -1,0 +1,172 @@
+# Renames owned by admin-bundle, applied to all packages. See doc/RULES.md.
+
+package: admin-bundle
+
+namespaces:
+  'Sonata\AdminBundle\': 'Vivace\AdminBundle\'
+
+classes:
+  SonataAdminBundle: VivaceAdminBundle
+  AbstractSonataAdminExtension: AbstractVivaceAdminExtension
+  SonataAdminExtension: VivaceAdminExtension   # DependencyInjection and Twig\Extension
+  SonataAdminRuntime: VivaceAdminRuntime
+  SonataConfiguration: VivaceConfiguration
+  # Tests named after renamed classes; the files follow.
+  SonataAdminBundleTest: VivaceAdminBundleTest
+  SonataAdminExtensionTest: VivaceAdminExtensionTest   # DependencyInjection and Twig\Extension
+  SonataAdminRuntimeTest: VivaceAdminRuntimeTest
+  SonataConfigurationTest: VivaceConfigurationTest
+  # Widget tests named after the sonata_type_* form blocks, now vivace_type_*.
+  FormSonataFilterChoiceWidgetTest: FormVivaceFilterChoiceWidgetTest
+  FormSonataModelListWidgetTest: FormVivaceModelListWidgetTest
+  FormSonataNativeCollectionWidgetTest: FormVivaceNativeCollectionWidgetTest
+
+composer:
+  sonata-project/admin-bundle: vivace-project/admin-bundle
+  # Virtual package that persistence layers provide (admin-orm-bundle); the new
+  # name also fixes Sonata's spelling "persistency".
+  sonata-project/admin-bundle-persistency-layer: vivace-project/admin-bundle-persistence-layer
+
+identifiers:
+  sonata_admin: vivace_admin          # config root and Twig global
+  sonata_config: vivace_config        # Twig global
+  # Twig namespace name without "@" (tests register the views under it) and the
+  # product name in comments.
+  SonataAdmin: VivaceAdmin
+  Sonata Admin: Vivace Admin   # product name: default title, maker welcome, comments
+  # Public API, renamed in 1.0 (doc/RULES.md, decisions).
+  sonata.admin: vivace.admin                # service tag of admin classes
+  ROLE_SONATA_ADMIN: ROLE_VIVACE_ADMIN      # default role for the admin area
+  sonata_urlsafeid: vivace_urlsafeid        # Twig filter
+  # Public JavaScript names that in core only the catch-alls below would reach;
+  # explicit, so that migrate (which leaves out the catch-alls) renames them too.
+  sonata.add_element: vivace.add_element    # JavaScript event
+  sonata_sidebar_hide: vivace_sidebar_hide  # storage key of the sidebar state
+  get_sonata_dashboard_groups_with_creatable_admins: get_vivace_dashboard_groups_with_creatable_admins
+  sonata_group_menu: vivace_group_menu      # menu provider name
+  'make:sonata:admin': 'make:vivace:admin'  # console command (MakerBundle)
+  sonata_menu: vivace_menu                  # Menu/sonata_menu.html.twig, the file follows
+  sonata.batch: vivace.batch                # CSRF token ids
+  sonata.delete: vivace.delete
+  # The tests compose these from the token ids above.
+  csrf-token-123_sonata.batch: csrf-token-123_vivace.batch
+  csrf-token-123_sonata.delete: csrf-token-123_vivace.delete
+  # Service ids whose second half the prefix rules cannot reach (preceded by a dot).
+  sonata.admin.twig.sonata_admin_extension: vivace.admin.twig.vivace_admin_extension
+  sonata.admin.twig.sonata_admin_runtime: vivace.admin.twig.vivace_admin_runtime
+  sonata_field_description: vivace_field_description
+  sonata_deprecation_mute: vivace_deprecation_mute
+  sonata_administration: vivace_administration
+  # Block prefixes that FormTypeFieldExtension composes at runtime from admin_parent
+  # and the block prefix of the type; literally they occur only in its test.
+  admin_parent_sonata_type_native_collection: admin_parent_vivace_type_native_collection
+  admin_parent_collection_sonata_type_native_collection: admin_parent_collection_vivace_type_native_collection
+  admin_parent_collection_sonata_type_native_collection__parent_collection: admin_parent_collection_vivace_type_native_collection__parent_collection
+  # Twig blocks of the layouts and list templates that applications override.
+  # Renamed in 1.0 like the form blocks, see doc/RULES.md. They occur only in Twig.
+  sonata_breadcrumb: vivace_breadcrumb
+  sonata_head_title: vivace_head_title
+  sonata_header: vivace_header
+  sonata_header_noscript_warning: vivace_header_noscript_warning
+  sonata_javascript_config: vivace_javascript_config
+  sonata_javascript_pool: vivace_javascript_pool
+  sonata_left_side: vivace_left_side
+  sonata_list_filter_group_class: vivace_list_filter_group_class
+  sonata_mosaic_background: vivace_mosaic_background
+  sonata_mosaic_default_view: vivace_mosaic_default_view
+  sonata_mosaic_description: vivace_mosaic_description
+  sonata_mosaic_hover_view: vivace_mosaic_hover_view
+  sonata_nav: vivace_nav
+  sonata_page_content: vivace_page_content
+  sonata_page_content_header: vivace_page_content_header
+  sonata_page_content_nav: vivace_page_content_nav
+  sonata_post_fieldsets: vivace_post_fieldsets
+  sonata_pre_fieldsets: vivace_pre_fieldsets
+  sonata_side_nav: vivace_side_nav
+  sonata_sidebar_search: vivace_sidebar_search
+  sonata_tab_content: vivace_tab_content
+  sonata_top_nav_menu: vivace_top_nav_menu
+  sonata_top_nav_menu_add_block: vivace_top_nav_menu_add_block
+  sonata_top_nav_menu_user_block: vivace_top_nav_menu_user_block
+  sonata_wrapper: vivace_wrapper
+  # Internal names: variables, parameters and properties.
+  sonataAdmin: vivaceAdmin                  # FormTypeFieldExtension, widget tests
+  sonataAdminRuntime: vivaceAdminRuntime
+  sonataConfiguration: vivaceConfiguration
+  defaultSonataDoctrineConfig: defaultVivaceDoctrineConfig   # parameter of AbstractVivaceAdminExtension
+  # Free text and runtime strings.
+  'all Sonata code': 'all Vivace code'                       # comment in assets/scss/app.scss
+  'Uncomment this for Sonata 5': 'Uncomment this for Vivace 2'   # NEXT_MAJOR notes
+  'Sonata menu builder': 'Vivace menu builder'
+  'Sonata.Admin': 'Vivace.Admin'                             # log prefix in assets/js/admin.js
+  '/sonata/admin': '/vivace/admin'                           # route cache directory
+  # Test fixtures, applied to all packages.
+  'sonata-project.org': 'vivace-project.org'                 # URLs
+  'http://sonata-project': 'http://vivace-project'           # router domain
+  "'sonata-project'": "'vivace-project'"                     # filter value
+  "'q' => 'sonata'": "'q' => 'vivace'"                       # autocomplete search term
+  'sonata img': 'vivace img'                                 # sitemap image caption
+  # JavaScript names that the frontend prefix cannot reach (camelCase).
+  sonataApplication: vivaceApplication       # Stimulus application, also a global
+  sonataFilterOutlet: vivaceFilterOutlet     # outlet properties derived from the
+  sonataFilterListOutlet: vivaceFilterListOutlet   # Stimulus identifiers vivace-filter(-list)
+  SonataCore: VivaceCore                    # module constant in assets/js/base.js, named after the abandoned SonataCoreBundle
+  # PHPStan type aliases (@phpstan-type, @phpstan-import-type).
+  SonataAdminAsset: VivaceAdminAsset
+  SonataAdminConfiguration: VivaceAdminConfiguration
+  SonataAdminConfigurationOptions: VivaceAdminConfigurationOptions
+  SonataConfigurationOptions: VivaceConfigurationOptions
+  # Test helpers and test methods.
+  getSonataAdmin: getVivaceAdmin
+  getSonataAdminObject: getVivaceAdminObject
+  testBuildViewWithNoSonataAdminArray: testBuildViewWithNoVivaceAdminArray
+  testBuildViewWithWithSonataAdmin: testBuildViewWithWithVivaceAdmin
+  testDefaultOptionsForSonataFormTypes: testDefaultOptionsForVivaceFormTypes
+  # Test fixtures that the catch-all prefixes below cannot reach.
+  'Sonata\\\AdminBundle\\\Admin\\\Pool': 'Vivace\\\AdminBundle\\\Admin\\\Pool'   # escaped once more inside a regular expression (PoolTest)
+  sonata-admin-bundle: vivace-admin-bundle     # cache and log directory of the test kernel
+  sonataadmin: vivaceadmin                     # temporary export directory (CRUDControllerTest)
+  SonataCollectionType: VivaceCollectionType   # import alias of the CollectionType of form-extensions
+
+prefixes:
+  'sonata.admin.': 'vivace.admin.'
+  'sonata_admin_': 'vivace_admin_'
+  # Request attributes and route defaults (_sonata_admin, _sonata_name, ...) and the
+  # CSRF form field _sonata_csrf_token.
+  '_sonata_': '_vivace_'
+  'sonata:admin:': 'vivace:admin:'   # console commands (list, explain, setup-acl, generate-object-acl)
+  'sonata_xeditable_': 'vivace_xeditable_'   # Twig filters
+  'sonata.canonicalize.': 'vivace.canonicalize.'   # deprecated alias, dropped in Phase B
+  'https://sonata-project.org/schema/dic/': 'https://vivace-project.org/schema/dic/'   # XML namespace
+  'Sonata/AdminBundle/': 'Vivace/AdminBundle/'   # class names written with slashes (tests)
+  'sonata_flash_': 'vivace_flash_'
+  # Deprecated aliases, dropped in Phase B.
+  'sonata.xeditable.': 'vivace.xeditable.'
+  'sonata.templates.': 'vivace.templates.'
+  'sonata.security.': 'vivace.security.'
+  'sonata.render_element.': 'vivace.render_element.'
+  # Catch-all for the remaining names, almost all of them test fixtures (admin codes,
+  # service ids, groups, routes, roles composed from admin codes). Applied to all
+  # packages after every longer rule; keep protects what must not change.
+  'sonata_': 'vivace_'
+  'sonata.': 'vivace.'
+  'ROLE_SONATA_': 'ROLE_VIVACE_'
+
+twig_namespaces:
+  '@SonataAdmin': '@VivaceAdmin'
+
+translation_domains:
+  SonataAdminBundle: VivaceAdminBundle
+
+asset_paths:
+  'bundles/sonataadmin': 'bundles/vivaceadmin'
+
+# CSS classes and ids, data attributes, JavaScript events and Stimulus identifiers,
+# renamed in 1.0 like the rest of the public API (decided 2026-12-04).
+# Applied to all packages, including the built assets; never to sonata-project.
+frontend_prefixes:
+  'sonata-': 'vivace-'
+
+keep: []
+
+pending: []

@@ -1,0 +1,27 @@
+# The six core packages of Vivace: the file with the rules of each package and its
+# name on Packagist in Sonata and in Vivace. migrate replaces the Sonata packages in
+# composer.json with the Vivace packages.
+admin-bundle:
+  rules: rules/admin-bundle.yaml
+  sonata: sonata-project/admin-bundle
+  vivace: vivace-project/admin-bundle
+admin-orm-bundle:
+  rules: rules/admin-orm-bundle.yaml
+  sonata: sonata-project/doctrine-orm-admin-bundle
+  vivace: vivace-project/admin-orm-bundle
+block-bundle:
+  rules: rules/block-bundle.yaml
+  sonata: sonata-project/block-bundle
+  vivace: vivace-project/block-bundle
+exporter:
+  rules: rules/exporter.yaml
+  sonata: sonata-project/exporter
+  vivace: vivace-project/exporter
+form-extensions:
+  rules: rules/form-extensions.yaml
+  sonata: sonata-project/form-extensions
+  vivace: vivace-project/form-extensions
+twig-extensions:
+  rules: rules/twig-extensions.yaml
+  sonata: sonata-project/twig-extensions
+  vivace: vivace-project/twig-extensions

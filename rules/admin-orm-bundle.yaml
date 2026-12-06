@@ -1,0 +1,39 @@
+# Renames owned by admin-orm-bundle, applied to all packages. See doc/RULES.md.
+# The only package whose name does not follow the prefix swap.
+
+package: admin-orm-bundle
+
+namespaces:
+  'Sonata\DoctrineORMAdminBundle\': 'Vivace\AdminORMBundle\'
+
+classes:
+  SonataDoctrineORMAdminBundle: VivaceAdminORMBundle
+  SonataDoctrineORMAdminExtension: VivaceAdminORMExtension
+  # Tests named after renamed classes; the files follow.
+  SonataDoctrineORMAdminBundleTest: VivaceAdminORMBundleTest
+  SonataDoctrineORMAdminExtensionTest: VivaceAdminORMExtensionTest
+
+composer:
+  sonata-project/doctrine-orm-admin-bundle: vivace-project/admin-orm-bundle
+
+identifiers:
+  sonata_doctrine_orm_admin: vivace_admin_orm   # config root
+  SonataDoctrineORMAdmin: VivaceAdminORM        # Twig namespace name without "@" (twig.paths, addPath(), directories of templates)
+  SonataORMTest: VivaceAdminORMTest            # Doctrine mapping name of the test application
+  sonata-doctrine-orm-admin-bundle: vivace-admin-orm-bundle   # cache and log directory of the test kernel
+
+prefixes:
+  'sonata_doctrine_orm_admin.': 'vivace_admin_orm.'
+  'sonata.admin_doctrine_orm.': 'vivace.admin_orm.'
+  'sonata_admin_orm_': 'vivace_admin_orm_'
+
+twig_namespaces:
+  '@SonataDoctrineORMAdmin': '@VivaceAdminORM'
+
+translation_domains: {}
+
+asset_paths: {}
+
+keep: []
+
+pending: []

@@ -1,0 +1,40 @@
+# Renames owned by form-extensions, applied to all packages. See doc/RULES.md.
+
+package: form-extensions
+
+namespaces:
+  'Sonata\Form\': 'Vivace\Form\'
+
+classes:
+  SonataFormBundle: VivaceFormBundle
+  SonataFormExtension: VivaceFormExtension
+  SonataFormExtensionTest: VivaceFormExtensionTest   # test named after a renamed class
+
+composer:
+  sonata-project/form-extensions: vivace-project/form-extensions
+
+identifiers:
+  sonata_form: vivace_form            # config root
+  SonataForm: VivaceForm              # Twig namespace name without "@" (twig.paths, addPath(), directories of templates)
+  SonataFormExtensions: VivaceFormExtensions   # PHPUnit test suite name
+  sonata-project-form-extensions: vivace-project-form-extensions   # npm package name
+
+prefixes:
+  'sonata.form.': 'vivace.form.'
+  'sonata_form_': 'vivace_form_'
+  # Form block prefixes (getBlockPrefix, Twig form themes), shared with admin-bundle,
+  # admin-orm-bundle and block-bundle. Renamed in 1.0, see doc/RULES.md.
+  'sonata_type_': 'vivace_type_'
+
+twig_namespaces:
+  '@SonataForm': '@VivaceForm'
+
+translation_domains:
+  SonataFormBundle: VivaceFormBundle
+
+asset_paths:
+  'bundles/sonataform': 'bundles/vivaceform'
+
+keep: []
+
+pending: []

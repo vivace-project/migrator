@@ -1,0 +1,42 @@
+# Renames owned by twig-extensions, applied to all packages. See doc/RULES.md.
+
+package: twig-extensions
+
+namespaces:
+  'Sonata\Twig\': 'Vivace\Twig\'
+
+classes:
+  SonataTwigBundle: VivaceTwigBundle
+  SonataTwigExtension: VivaceTwigExtension
+  SonataTwigExtensionTest: VivaceTwigExtensionTest   # test named after a renamed class
+
+composer:
+  sonata-project/twig-extensions: vivace-project/twig-extensions
+
+identifiers:
+  sonata_twig: vivace_twig            # config root
+  SonataTwig: VivaceTwig              # Twig namespace name without "@" (twig.paths, addPath(), directories of templates)
+  SonataTwigExtensions: VivaceTwigExtensions   # PHPUnit test suite name
+  sonata-twig-extensions: vivace-twig-extensions   # cache and log directory of the test kernel
+  'Sonata flash': 'Vivace flash'   # docblocks of the flash message classes
+
+prefixes:
+  'sonata.twig.': 'vivace.twig.'
+  'sonata.status.': 'vivace.status.'
+  'sonata_twig_': 'vivace_twig_'
+  'sonata_flashmessages_': 'vivace_flashmessages_'
+  'sonata_status_': 'vivace_status_'
+  'sonata_template_': 'vivace_template_'
+
+twig_namespaces:
+  '@SonataTwig': '@VivaceTwig'
+
+translation_domains:
+  SonataTwigBundle: VivaceTwigBundle
+
+asset_paths:
+  'bundles/sonatatwig': 'bundles/vivacetwig'
+
+keep: []
+
+pending: []

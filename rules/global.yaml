@@ -1,0 +1,85 @@
+# Global rebranding rules, see doc/RULES.md.
+# Initial version from the first scan on 2026-12-04; extend it with rebrand:scan.
+
+exclude:
+  - '.git/**'
+  - 'vendor/**'
+  - 'node_modules/**'
+  # The Sonata documentation is outdated and not taken over; scaffold removes it.
+  - 'docs/**'
+  # Sonata's workflows, issue templates and funding file; scaffold replaces the
+  # directory completely with templates/package/.github/.
+  - '.github/**'
+  # Sonata's contribution guide; scaffold replaces it with templates/package/CONTRIBUTING.md.
+  - 'CONTRIBUTING.md'
+  # Sonata's release history and upgrade guides; not taken over, they stay in
+  # vivace-project/sonata-archive. scaffold removes them.
+  - 'CHANGELOG.md'
+  - 'UPGRADE-*.md'
+  # Replaced by templates/package/README.md or removed by scaffold: the Sonata README
+  # (badges, docs links), the dev-kit Makefile and the symfony.com docs metadata.
+  - 'README.md'
+  - 'Makefile'
+  - '.symfony.bundle.yaml'
+
+binary_extensions: [png, jpg, jpeg, gif, ico, webp, svgz, woff, woff2, ttf, eot, otf, pdf, zip, gz, phar]
+
+# Never modified by the rebranding (scaffold only adds the Vivace copyright line
+# to LICENSE). Matched against the file name.
+attribution_files:
+  - 'LICENSE'
+
+headers:
+  original: rules/headers/sonata.txt
+  imported: rules/headers/imported.txt
+  new: rules/headers/new.txt
+  # The same header in the comment syntax of other file types; each original is
+  # matched exactly and replaced by its imported counterpart.
+  variants:
+    - original: rules/headers/sonata.twig.txt    # Twig templates
+      imported: rules/headers/imported.twig.txt
+    - original: rules/headers/sonata.js.txt      # JavaScript and SCSS (/*! survives minifiers)
+      imported: rules/headers/imported.js.txt
+
+composer:
+  remove:
+    - sonata-project/doctrine-extensions
+    # The Doctrine MongoDB ODM support of exporter is deactivated, not removed: its
+    # source iterator stays, but the development requirement (which needs ext-mongodb)
+    # goes, and post-import patch 0008 takes its test out of the suite. To bring it
+    # back, restore both and give the core CI ext-mongodb and a MongoDB server.
+    - doctrine/mongodb-odm
+  drop_constraints:
+    'symfony/*': ['^6.4']
+
+# References to Sonata packages that Vivace does not take over. They stay as they
+# are in 1.0 and are cleaned up one by one in Phase B.
+keep:
+  - '@SonataIntl'
+  - '@SonataUser'
+  # The SonataPageBundle and SonataSeoBundle integration of block-bundle is removed by
+  # post-import patch 0007; this entry only lets the reference reach the patch unchanged.
+  - 'sonata.page.'
+  # SonataDashboardBundle is abandoned; post-import patch 0006 removes its only
+  # reference, which must reach the patch unchanged.
+  - 'sonata.dashboard.'
+  - 'sonata_user_'
+  - 'SonataIntlBundle'
+  - 'SonataUserBundle'
+  - 'sonata-project/entity-audit-bundle'
+  - 'EntityAudit'
+  # The repositories of this project (vivace-project/sonata-fork, vivace-project/sonata-archive),
+  # named in comments of the scaffolded files.
+  - 'sonata-fork'
+  - 'sonata-archive'
+  # Original copyright holder in LICENSE and in the lower part of the file headers.
+  - 'Thomas Rabaix'
+  - 'thomas.rabaix@sonata-project.org'
+  # Links to issues and pull requests of the original repositories stay valid. Without
+  # these entries the class rules would turn them into github.com/sonata-project/VivaceAdminBundle.
+  - 'sonata-project/SonataAdminBundle'
+  - 'sonata-project/SonataDoctrineORMAdminBundle'
+  - 'sonata-project/SonataBlockBundle'
+
+# Open decisions, see doc/RULES.md. rebrand:validate fails while they occur.
+pending: []

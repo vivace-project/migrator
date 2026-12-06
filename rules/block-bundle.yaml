@@ -1,0 +1,42 @@
+# Renames owned by block-bundle, applied to all packages. See doc/RULES.md.
+
+package: block-bundle
+
+namespaces:
+  'Sonata\BlockBundle\': 'Vivace\BlockBundle\'
+
+classes:
+  SonataBlockBundle: VivaceBlockBundle
+  SonataBlockExtension: VivaceBlockExtension
+  SonataBlockExtensionTest: VivaceBlockExtensionTest   # test named after a renamed class
+
+composer:
+  sonata-project/block-bundle: vivace-project/block-bundle
+
+identifiers:
+  sonata_block: vivace_block          # config root and Twig function prefix
+  sonata.block: vivace.block          # service tag of block services
+  'debug:sonata:block': 'debug:vivace:block'   # console command
+  sonata-block-bundle: vivace-block-bundle   # cache and log directory of the test kernel
+  'Sonata Block Template': 'Vivace Block Template'   # heading of Block/block_template.html.twig
+  'Sonata/RSS Reader': 'Vivace/RSS Reader'           # User-Agent of the RSS block
+  SonataBlock: VivaceBlock            # Twig namespace name without "@" (twig.paths, addPath(), directories of templates)
+
+prefixes:
+  'sonata.block.': 'vivace.block.'
+  'sonata_block_': 'vivace_block_'
+  'sonata_blocks.': 'vivace_blocks.'   # container parameters (block types, default contexts)
+  'http://sonata-project.com/schema/dic/': 'https://vivace-project.org/schema/dic/'   # XML namespace
+
+twig_namespaces:
+  '@SonataBlock': '@VivaceBlock'
+
+translation_domains:
+  SonataBlockBundle: VivaceBlockBundle
+
+asset_paths: {}
+
+keep:
+  - 'sonata_page_bundle'      # SonataPageBundle context in a test, replaced by post-import patch 0007
+
+pending: []

@@ -1,0 +1,37 @@
+# Renames owned by exporter, applied to all packages. See doc/RULES.md.
+# Pilot package: smallest dependency surface, no Sonata dependencies.
+
+package: exporter
+
+namespaces:
+  'Sonata\Exporter\': 'Vivace\Exporter\'
+
+classes:
+  SonataExporterBundle: VivaceExporterBundle
+  SonataExporterExtension: VivaceExporterExtension
+  SonataExporterException: VivaceExporterException
+  SonataExporterExtensionTest: VivaceExporterExtensionTest
+
+composer:
+  sonata-project/exporter: vivace-project/exporter
+
+identifiers:
+  sonata_exporter: vivace_exporter    # config root
+  sonata_exporter_test: vivace_exporter_test    # temporary directory in tests
+  Sonata_exporter_: Vivace_exporter_            # temporary file prefix in tests
+  SonataExporter: VivaceExporter                # PHPUnit test suite name
+  "setProxyNamespace('Sonata')": "setProxyNamespace('Vivace')"   # Doctrine proxy namespace in a test
+  "'sonata', 'full'": "'vivace', 'full'"             # GSA data source in a test
+
+prefixes:
+  'sonata.exporter.': 'vivace.exporter.'
+
+twig_namespaces: {}
+
+translation_domains: {}
+
+asset_paths: {}
+
+keep: []
+
+pending: []

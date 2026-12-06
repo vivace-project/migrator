@@ -1,0 +1,25 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of the Vivace project.
+ *
+ * For the full copyright and license information, please view
+ * the LICENSE file that was distributed with this source code.
+ */
+
+use Composer\InstalledVersions;
+use Symfony\Component\Console\Application;
+use Symfony\Component\Console\CommandLoader\FactoryCommandLoader;
+use Vivace\Migrator\Command\MigrateCommand;
+
+// Composer's proxy in vendor/bin names the autoloader of the application the
+// migrator is installed in; run from a checkout of this package, it is its own.
+require $GLOBALS['_composer_autoload_path'] ?? __DIR__.'/../vendor/autoload.php';
+
+$application = new Application('Vivace Migrator', InstalledVersions::getPrettyVersion('vivace-project/migrator') ?? 'dev');
+// A command loader works the same in every supported version of symfony/console.
+$application->setCommandLoader(new FactoryCommandLoader(['migrate' => static fn (): MigrateCommand => new MigrateCommand()]));
+$application->run();
