@@ -2,13 +2,22 @@
 
 Sonata to Vivace Migration Tool.
 
-`vivace-project/migrator` moves a Symfony application from the Sonata packages that Vivace continues to Vivace. It applies the renames of Vivace Core to everything git knows in the application (PHP, configuration, templates, translations, CSS and JavaScript, and the paths of files and directories, so that bundle overrides follow), replaces the Sonata packages in `composer.json` with the Vivace packages, and reports what text cannot change: Sonata bundles that require Sonata's own core packages, roles stored in the database, console commands in deploy scripts and the like. A second run changes nothing.
+`vivace-project/migrator` moves a Symfony application from the Sonata packages that Vivace continues to Vivace. It
+applies the renames of Vivace Core to everything git knows in the application (PHP, configuration, templates,
+translations, CSS and JavaScript, and the paths of files and directories, so that bundle overrides follow), replaces
+the Sonata packages in `composer.json` with the Vivace packages, and reports what text cannot change: Sonata bundles
+that require Sonata's own core packages, roles stored in the database, console commands in deploy scripts and the
+like. A second run changes nothing.
 
-`vivace-project/migrator` is part of [Vivace](https://vivace-project.org/), a lean, independent open-source ecosystem for Symfony, built from selected Sonata components and maintained for the long term. It is not one of the core packages: it has its own repository, its own issues and its own releases.
+`vivace-project/migrator` is part of [Vivace](https://vivace-project.org/), a lean, independent open-source ecosystem
+for Symfony, built from selected Sonata components and maintained for the long term. It is not one of the core
+packages: it has its own repository, its own issues and its own releases.
 
 ## Requirements
 
-PHP 8.2 or newer, Symfony 6.4, 7.4 or 8.x, and git: the application must be a git working tree without uncommitted changes. The migrator does not depend on any Sonata or Vivace package, so it installs next to the Sonata packages of the application.
+PHP 8.2 or newer, Symfony 6.4, 7.4 or 8.x, and git: the application must be a git working tree without uncommitted
+changes. The migrator does not depend on any Sonata or Vivace package, so it installs next to the Sonata packages of
+the application.
 
 ## Installation
 
@@ -23,13 +32,15 @@ vendor/bin/vivace-migrator migrate --dry-run   # only report what would change
 vendor/bin/vivace-migrator migrate             # change the files of the application
 ```
 
-`--target=<directory>` migrates an application in another directory, and `--report=<file>` also saves the report as Markdown.
-
-The migrator never commits: review the changes with git, work through the report, then run `composer update` to install the Vivace packages. Once the application runs on Vivace, remove the migrator with `composer remove --dev vivace-project/migrator`.
+The migrator never commits: review the changes with git, work through the report, then run `composer update` to
+install the Vivace packages. Once the application runs on Vivace, remove the migrator with
+`composer remove --dev vivace-project/migrator`.
 
 ## Documentation
 
-See [vivace-project.org](https://vivace-project.org/).
+Read the migration guide at [docs.vivace-project.org](https://docs.vivace-project.org/migrator/) or in
+[`doc/`](doc/index.rst): before you start, running the migration, what it changes, the report and its manual steps,
+and what to do after the migration.
 
 ## Contributing and security
 
@@ -37,4 +48,4 @@ Issues and pull requests are welcome in this repository, see [CONTRIBUTING.md](C
 
 ## License
 
-Released under the MIT License, see [LICENSE](LICENSE).
+Released under the MIT License, see [LICENSE](LICENSE): Copyright (c) 2026 [Byteworks GmbH](https://byteworks.ch).
