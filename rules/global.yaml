@@ -21,6 +21,9 @@ exclude:
   - 'README.md'
   - 'Makefile'
   - '.symfony.bundle.yaml'
+  # The documentation of Vivace, which scaffold writes into doc/ of every package; it
+  # names Sonata on purpose (credits, Sonata bundles that do not work with Vivace).
+  - 'doc/**'
 
 binary_extensions: [png, jpg, jpeg, gif, ico, webp, svgz, woff, woff2, ttf, eot, otf, pdf, zip, gz, phar]
 
