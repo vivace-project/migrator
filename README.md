@@ -25,8 +25,6 @@ vendor/bin/vivace-migrator migrate             # change the files of the applica
 
 `--target=<directory>` migrates an application in another directory, and `--report=<file>` also saves the report as Markdown.
 
-Bundles outside the core that continue in Vivace are moved as well, but only in an application that requires them: `byteworks/sonata-theme-bundle` becomes `vivace-project/adminlte-theme-bundle`, and `byteworks/audit-bundle` becomes `vivace-project/audit-bundle`.
-
 The migrator never commits: review the changes with git, work through the report, then run `composer update` to install the Vivace packages. Once the application runs on Vivace, remove the migrator with `composer remove --dev vivace-project/migrator`.
 
 ## Documentation
