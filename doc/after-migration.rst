@@ -21,6 +21,10 @@ part of the migration stays easy to review.
 Install Vivace
 --------------
 
+If Vivace Core has no stable 1.x release, follow the
+:ref:`development build instructions <migrator-core-development-builds>`
+before running ``composer update``.
+
 Install the Vivace packages, install their assets and clear the cache:
 
 .. code-block:: terminal
@@ -42,6 +46,48 @@ migrated templates now reference.
 If your application builds its own assets (with AssetMapper or Webpack Encore,
 for example), build them again: their sources were migrated, the built files
 in ignored directories were not.
+
+.. _migrator-core-development-builds:
+
+Install Development Builds of Vivace Core
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The migrator writes ``^1.0`` constraints. With Composer's default stability
+policy, those constraints cannot install the ``1.x-dev`` aliases of the
+``main`` branches. Allow development builds for the Vivace packages in your
+application's root ``composer.json``. Composer reads stability flags from the
+root project, so add ``@dev`` there for the Vivace packages pulled in as
+dependencies too. Keep your existing ``minimum-stability`` setting.
+
+For an application using the Doctrine ORM integration, merge these entries
+into the existing ``repositories`` and ``require`` sections.
+
+.. code-block:: json
+
+    {
+        "repositories": [
+            { "type": "vcs", "url": "https://github.com/vivace-project/admin-bundle" },
+            { "type": "vcs", "url": "https://github.com/vivace-project/admin-orm-bundle" },
+            { "type": "vcs", "url": "https://github.com/vivace-project/block-bundle" },
+            { "type": "vcs", "url": "https://github.com/vivace-project/exporter" },
+            { "type": "vcs", "url": "https://github.com/vivace-project/form-extensions" },
+            { "type": "vcs", "url": "https://github.com/vivace-project/twig-extensions" }
+        ],
+        "require": {
+            "vivace-project/admin-bundle": "^1.0@dev",
+            "vivace-project/admin-orm-bundle": "^1.0@dev",
+            "vivace-project/block-bundle": "^1.0@dev",
+            "vivace-project/exporter": "^1.0@dev",
+            "vivace-project/form-extensions": "^1.0@dev",
+            "vivace-project/twig-extensions": "^1.0@dev"
+        }
+    }
+
+Then run ``composer update`` and continue with the asset and cache commands
+above. Once stable 1.x releases are available on Packagist, remove these VCS
+entries and the requirements added solely to allow transitive development
+builds. Change the Vivace requirements your application uses directly back
+to ``^1.0`` and run ``composer update`` again.
 
 .. _migrator-database:
 
