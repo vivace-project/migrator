@@ -103,6 +103,9 @@ removed:
   'Symfony\Cmf\': 'Symfony CMF: abandoned, Vivace removed its block container type'
   'sonata-project/doctrine-extensions': 'doctrine-extensions: Vivace does not require it; keep it in the application only if the application itself uses it'
 
+manual:
+  '~\bSonataDoctrineBundle\b~': 'If only Sonata Admin needed `sonata-project/doctrine-extensions`, remove the `SonataDoctrineBundle` registration before running `composer update`. If your application still uses the bundle, keep the package as a direct Composer requirement.'
+
 # Bundles outside the core that move to Vivace together with it, by their old Composer
 # name. Their renames (rules, with the kinds of the core rules), directory moves (paths)
 # and manual steps apply only to an application whose composer.json requires the old

@@ -44,7 +44,7 @@ ORM integration and SonataUserBundle:
 
     ## Left as it is
 
-    Names of Sonata packages that Vivace does not take over (keep):
+    Unchanged names of Sonata packages that Vivace does not take over:
     - `sonata-project/user-bundle`: 1, first in `composer.json`
 
     Other Sonata names, to review:
@@ -128,6 +128,12 @@ The steps that text rules cannot do. The first four appear in every report.
    attributes or JavaScript events (``sonata-ba-*``, ``sonata.add_element``)
    are not migrated.
 
+If the report finds ``SonataDoctrineBundle``, check its registration in
+``config/bundles.php``. Remove it before ``composer update`` if
+``sonata-project/doctrine-extensions`` was only needed by Sonata Admin.
+If your application still uses the bundle, keep the package as a
+direct Composer requirement.
+
 Left as It Is
 -------------
 
@@ -136,9 +142,9 @@ number of occurrences and the first file. Each list shows at most 30 names,
 followed by the number of the others; the names to review come sorted by
 frequency.
 
-* **Names of Sonata packages that Vivace does not take over (keep):** the
-  names of SonataUserBundle, SonataMediaBundle and the other bundles that stay
-  as they are. Nothing to do, unless you remove the bundle.
+* **Unchanged names of Sonata packages that Vivace does not take over:** the
+  names of SonataUserBundle, SonataMediaBundle and other bundles whose names
+  the migrator leaves alone. Follow any applicable manual steps above.
 * **Other Sonata names, to review:** everything else, such as composed roles,
   names of your own that start with ``sonata_`` or ``sonata.``, or names in
   comments. Check each: some are fine as they are, others need a manual

@@ -88,12 +88,13 @@ final class MigrationProfileTest extends TestCase
 
     public function testABundleOutsideTheCoreAppliesOnlyToAnApplicationThatRequiresIt(): void
     {
-        $profile = MigrationProfile::load(\dirname(__DIR__, 2).'/rules/migration.yaml')->forApplication(['symfony/framework-bundle']);
+        $base = MigrationProfile::load(\dirname(__DIR__, 2).'/rules/migration.yaml');
+        $profile = $base->forApplication(['symfony/framework-bundle']);
         $text = TextRewriter::fromRules($profile->rules((new CoreRules())->ruleSet()));
 
         self::assertSame([], $profile->composerRenames());
         self::assertSame([], $profile->paths);
-        self::assertSame([], $profile->manual);
+        self::assertSame($base->manual, $profile->manual);
         self::assertSame("{% include '@Audit/entry.html.twig' %}", $text->rewrite("{% include '@Audit/entry.html.twig' %}"));
     }
 
