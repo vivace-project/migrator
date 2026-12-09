@@ -21,6 +21,11 @@ part of the migration stays easy to review.
 Install Vivace
 --------------
 
+Before running ``composer update``, remove the ``SonataDoctrineBundle``
+registration from ``config/bundles.php`` if it was registered solely for
+Sonata Admin. If your application uses the bundle, require
+``sonata-project/doctrine-extensions`` directly.
+
 Install the Vivace packages, install their assets and clear the cache:
 
 .. code-block:: terminal

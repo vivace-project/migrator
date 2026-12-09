@@ -108,7 +108,7 @@ final class MigrationReport
         $keep = $plan->leftovers->tokens('keep');
         $review = $plan->leftovers->tokens('covered') + $plan->leftovers->tokens('uncovered');
         uasort($review, static fn (array $a, array $b): int => $b['count'] <=> $a['count']);
-        $lines[] = 'Names of Sonata packages that Vivace does not take over (keep):'.([] === $keep ? ' none.' : '');
+        $lines[] = 'Unchanged names of Sonata packages that Vivace does not take over:'.([] === $keep ? ' none.' : '');
         $lines = [...$lines, ...$this->tokenLines($keep)];
         $lines[] = '';
         $lines[] = 'Other Sonata names, to review:'.([] === $review ? ' none.' : '');

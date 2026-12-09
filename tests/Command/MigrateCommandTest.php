@@ -60,6 +60,7 @@ final class MigrateCommandTest extends TestCase
         self::assertSame(0, $tester->getStatusCode());
         self::assertStringContainsString('config/packages/sonata_admin.yaml` → `config/packages/vivace_admin.yaml', $tester->getDisplay());
         self::assertStringContainsString('sonata-project/admin-bundle ^4.30 => vivace-project/admin-bundle ^1.0', $tester->getDisplay());
+        self::assertStringNotContainsString('SonataDoctrineBundle', $tester->getDisplay());
         self::assertSame('', $this->app->run('status', '--porcelain'));
     }
 
@@ -130,6 +131,31 @@ final class MigrateCommandTest extends TestCase
         $second = $this->execute();
         self::assertStringContainsString('Nothing to migrate.', $second->getDisplay());
         self::assertStringNotContainsString('Found in', $second->getDisplay());
+    }
+
+    public function testTheReportFlagsTheSonataDoctrineBundleRegistration(): void
+    {
+        $bundles = <<<'PHP'
+            <?php
+
+            return [
+                Sonata\Doctrine\Bridge\Symfony\SonataDoctrineBundle::class => ['all' => true],
+                Sonata\DoctrineORMAdminBundle\SonataDoctrineORMAdminBundle::class => ['all' => true],
+            ];
+            PHP;
+        $this->commit(['config/bundles.php' => $bundles]);
+
+        $tester = $this->execute();
+
+        self::assertSame(0, $tester->getStatusCode());
+        self::assertStringContainsString(
+            'If only Sonata Admin required `sonata-project/doctrine-extensions`, `composer update` removes the package. '
+            .'Symfony cannot boot while the missing `SonataDoctrineBundle` is still registered. '
+            .'Remove the registration, or require the package directly if your application uses the bundle. Found in `config/bundles.php`.',
+            $tester->getDisplay(),
+        );
+        self::assertStringContainsString('Sonata\Doctrine\Bridge\Symfony\SonataDoctrineBundle::class', (string) file_get_contents($this->directory->path('app/config/bundles.php')));
+        self::assertStringContainsString('Unchanged names of Sonata packages that Vivace does not take over:', $tester->getDisplay());
     }
 
     public function testTheCurrentDirectoryIsTheDefaultTarget(): void
