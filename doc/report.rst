@@ -128,11 +128,14 @@ The steps that text rules cannot do. The first four appear in every report.
    attributes or JavaScript events (``sonata-ba-*``, ``sonata.add_element``)
    are not migrated.
 
+Further steps appear when the report finds files that need them.
+
 If the report finds ``SonataDoctrineBundle``, check its registration in
-``config/bundles.php``. Remove it before ``composer update`` if
-``sonata-project/doctrine-extensions`` was only needed by Sonata Admin.
-If your application still uses the bundle, keep the package as a
-direct Composer requirement.
+``config/bundles.php``. When only Sonata Admin required
+``sonata-project/doctrine-extensions``, ``composer update`` removes the
+package. Symfony cannot boot while the missing bundle is still registered.
+Remove the registration, or require the package directly if your application
+uses the bundle.
 
 Left as It Is
 -------------
@@ -144,7 +147,8 @@ frequency.
 
 * **Unchanged names of Sonata packages that Vivace does not take over:** the
   names of SonataUserBundle, SonataMediaBundle and other bundles whose names
-  the migrator leaves alone. Follow any applicable manual steps above.
+  the migrator leaves alone. Review a name here if a manual step mentions it
+  or if you remove its bundle.
 * **Other Sonata names, to review:** everything else, such as composed roles,
   names of your own that start with ``sonata_`` or ``sonata.``, or names in
   comments. Check each: some are fine as they are, others need a manual

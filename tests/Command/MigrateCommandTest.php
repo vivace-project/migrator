@@ -149,8 +149,9 @@ final class MigrateCommandTest extends TestCase
 
         self::assertSame(0, $tester->getStatusCode());
         self::assertStringContainsString(
-            '5. If only Sonata Admin needed `sonata-project/doctrine-extensions`, remove the `SonataDoctrineBundle` registration before running `composer update`. '
-            .'If your application still uses the bundle, keep the package as a direct Composer requirement. Found in `config/bundles.php`.',
+            'If only Sonata Admin required `sonata-project/doctrine-extensions`, `composer update` removes the package. '
+            .'Symfony cannot boot while the missing `SonataDoctrineBundle` is still registered. '
+            .'Remove the registration, or require the package directly if your application uses the bundle. Found in `config/bundles.php`.',
             $tester->getDisplay(),
         );
         self::assertStringContainsString('Sonata\Doctrine\Bridge\Symfony\SonataDoctrineBundle::class', (string) file_get_contents($this->directory->path('app/config/bundles.php')));

@@ -63,8 +63,9 @@ them.
   block-bundle, which needs Sonata's own block-bundle, and every reference to
   the abandoned SonataNewsBundle, SonataDashboardBundle and Symfony CMF. It
   does not require ``sonata-project/doctrine-extensions``; keep that package
-  only if your application uses it itself. The report lists the files that use
-  any of these.
+  only if your application uses it itself. Remove the ``SonataDoctrineBundle``
+  registration from ``config/bundles.php`` if it was registered solely for
+  Sonata Admin. The report lists the files that use any of these.
 
 For the entity history, ``vivace-project/audit-bundle`` is the recommended
 solution. The EntityAudit integration of admin-orm-bundle stays in Vivace 1.x
