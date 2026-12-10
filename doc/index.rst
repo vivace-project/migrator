@@ -81,3 +81,15 @@ Once your application runs on Vivace, remove the migrator again:
 
     $ composer remove --dev vivace-project/migrator
 
+With the Vivace CLI
+~~~~~~~~~~~~~~~~~~~
+
+The `Vivace CLI`_ comes with the migrator, so the application needs no
+development dependency for the move. ``vivace migrate`` takes the same options
+as ``vendor/bin/vivace-migrator migrate``:
+
+.. code-block:: terminal
+
+    $ vivace migrate --dry-run
+
+.. _`Vivace CLI`: https://docs.vivace-project.org/cli/

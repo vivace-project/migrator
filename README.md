@@ -25,6 +25,9 @@ the application.
 composer require --dev vivace-project/migrator
 ```
 
+The [Vivace CLI](https://docs.vivace-project.org/cli/) comes with the migrator: with it, `vivace migrate` takes the
+same options as `vendor/bin/vivace-migrator migrate`, and the application needs no development dependency.
+
 ## Usage
 
 ```bash
