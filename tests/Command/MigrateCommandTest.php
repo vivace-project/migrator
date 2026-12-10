@@ -173,6 +173,32 @@ final class MigrateCommandTest extends TestCase
         self::assertStringContainsString('Dry run: 4 files would change.', $tester->getDisplay());
     }
 
+    /**
+     * A tool that names the Sonata packages on purpose, such as a check for Sonata leftovers, is no application to
+     * migrate: without --force, the rules leave it alone.
+     */
+    public function testAProjectWithoutSonataOrVivacePackagesIsLeftAlone(): void
+    {
+        $tool = "<?php\n\nconst SONATA = ['sonata-project/admin-bundle', 'sonata-project/block-bundle'];\n";
+        $this->commit([
+            'composer.json' => "{\n    \"require\": {\n        \"php\": \"^8.2\",\n        \"vivace-project/migrator\": \"^1.1\"\n    }\n}\n",
+            'src/Doctor.php' => $tool,
+        ]);
+        $app = $this->directory->path('app');
+
+        $tester = $this->execute();
+
+        self::assertSame(0, $tester->getStatusCode());
+        self::assertStringContainsString('Nothing to migrate: composer.json requires neither the Sonata packages', $tester->getDisplay());
+        self::assertSame($tool, file_get_contents($app.'/src/Doctor.php'));
+        self::assertSame('', $this->app->run('status', '--porcelain'));
+
+        $forced = $this->execute(['--force' => true]);
+
+        self::assertSame(0, $forced->getStatusCode());
+        self::assertStringContainsString("'vivace-project/admin-bundle', 'vivace-project/block-bundle'", (string) file_get_contents($app.'/src/Doctor.php'));
+    }
+
     public function testUncommittedChangesStopTheMigration(): void
     {
         (new Filesystem())->appendToFile($this->directory->path('app/src/Admin/OrderAdmin.php'), "// changed\n");

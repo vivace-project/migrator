@@ -24,10 +24,14 @@ use Vivace\Migrator\Git\Git;
 use Vivace\Migrator\Git\GitException;
 use Vivace\Migrator\Migrate\ComposerMigration;
 use Vivace\Migrator\Migrate\MigrationException;
+use Vivace\Migrator\Migrate\MigrationProfile;
 use Vivace\Migrator\Migrate\MigrationReport;
 use Vivace\Migrator\Migrate\Migrator;
 use Vivace\Migrator\Rules\RulesException;
 
+/**
+ * @phpstan-import-type Bundle from MigrationProfile
+ */
 #[AsCommand(name: 'migrate', description: 'Migrate an application from Sonata to Vivace with the same rules')]
 final class MigrateCommand extends Command
 {
@@ -42,6 +46,7 @@ final class MigrateCommand extends Command
             ->addOption('target', 't', InputOption::VALUE_REQUIRED, 'Root directory of the application (a git working tree)', '.')
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Only report what would change')
             ->addOption('report', null, InputOption::VALUE_REQUIRED, 'Also write the report as Markdown to this file')
+            ->addOption('force', null, InputOption::VALUE_NONE, 'Apply the rules also to a project that requires neither the Sonata packages Vivace continues nor their Vivace successors')
             ->setHelp(<<<'HELP'
                 Applies the rules that built Vivace to an application, so moving from Sonata to
                 Vivace 1.0 is one mechanical step: PHP, YAML, XML, Twig, translations, CSS,
@@ -61,6 +66,10 @@ final class MigrateCommand extends Command
                 rules cannot do (roles and ACL entries in the database, commands outside the
                 repository, silently falling back Twig blocks, assets of other bundles) and the
                 Sonata names left in the application.
+
+                A project whose composer.json requires neither the Sonata packages that Vivace
+                continues nor their Vivace successors, such as a library or a tool, is left alone:
+                its own code may name Sonata on purpose. --force applies the rules anyway.
 
                 The working tree must have no uncommitted changes, so the result can be reviewed
                 with git diff; migrate never commits. A second run changes nothing.
@@ -88,9 +97,16 @@ final class MigrateCommand extends Command
         $dryRun = (bool) $input->getOption('dry-run');
 
         try {
-            // the bundles outside the core apply only to an application that requires them
             $composer = $target.'/composer.json';
-            $profile = $this->rules->profile()->forApplication(is_file($composer) ? ComposerMigration::requires((string) file_get_contents($composer)) : []);
+            $requires = is_file($composer) ? ComposerMigration::requires((string) file_get_contents($composer)) : [];
+            $profile = $this->rules->profile();
+            if (!$input->getOption('force') && !$this->concerns($requires, $profile->bundles)) {
+                $io->success('Nothing to migrate: composer.json requires neither the Sonata packages that Vivace continues nor their Vivace successors. --force applies the rules anyway.');
+
+                return Command::SUCCESS;
+            }
+            // the bundles outside the core apply only to an application that requires them
+            $profile = $profile->forApplication($requires);
             $migrator = new Migrator($profile->rules($this->rules->ruleSet()), $profile, $this->rules->composerRenames());
             $plan = $migrator->plan($target);
 
@@ -122,5 +138,28 @@ final class MigrateCommand extends Command
         }
 
         return Command::SUCCESS;
+    }
+
+    /**
+     * Whether the project uses the packages the migration is about: a Sonata application, or one on Vivace already,
+     * which runs the migration again for code with the old names that came in later. Anything else, such as a tool
+     * that lists the Sonata packages on purpose, is not an application to migrate.
+     *
+     * @param list<string>          $requires the packages of composer.json
+     * @param array<string, Bundle> $bundles  the bundles outside the core, by their old name
+     */
+    private function concerns(array $requires, array $bundles): bool
+    {
+        $packages = [];
+        foreach ($this->rules->composerRenames() as $sonata => $vivace) {
+            $packages[] = $sonata;
+            $packages[] = $vivace;
+        }
+        foreach ($bundles as $old => $bundle) {
+            $packages[] = $old;
+            $packages[] = $bundle['package'];
+        }
+
+        return [] !== array_intersect($requires, $packages);
     }
 }

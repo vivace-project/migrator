@@ -84,10 +84,25 @@ Options
     Also writes the report as Markdown to the given file. A relative path is
     relative to the current directory, not to ``--target``.
 
+``--force``
+    Applies the rules also to a project whose ``composer.json`` requires
+    neither the Sonata packages that Vivace continues nor their Vivace
+    successors (see below).
+
 Run ``vendor/bin/vivace-migrator help migrate`` for a summary.
 
 The command exits with ``0`` on success, also when there is nothing to
 migrate, and with ``2`` for invalid options and errors.
+
+Projects Without Sonata
+-----------------------
+
+The migrator works on applications that require the Sonata packages that
+Vivace continues, or already their Vivace successors, when you run it again
+after the migration. A project that requires neither, such as a library or a
+tool whose own code names the Sonata packages on purpose, is left alone: the
+command ends with ``[OK] Nothing to migrate`` and changes nothing. Use
+``--force`` to apply the rules anyway.
 
 Errors
 ------
